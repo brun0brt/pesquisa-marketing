@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pesquisa de satisfação</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2028%2028%22%3E%3Crect%20width%3D%2228%22%20height%3D%2228%22%20rx%3D%226%22%20fill%3D%22%232f6b4f%22/%3E%3Ccircle%20cx%3D%2219.5%22%20cy%3D%228.5%22%20r%3D%224%22%20stroke%3D%22%23f6f8f2%22%20stroke-width%3D%222%22%20fill%3D%22none%22/%3E%3Ccircle%20cx%3D%2219.5%22%20cy%3D%228.5%22%20r%3D%221.3%22%20fill%3D%22%23f6f8f2%22/%3E%3Cpath%20d%3D%22M5.5%2022.5l11-11M11%2011.5h5.5v5.5%22%20stroke%3D%22%23f6f8f2%22%20stroke-width%3D%222.2%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;700&family=Nunito:wght@400;700&family=Lora:wght@400;600&family=Space+Grotesk:wght@400;600&family=Merriweather+Sans:wght@400;700&family=Quicksand:wght@400;600;700&family=Poppins:wght@400;600;700&family=Montserrat:wght@400;600;700&family=Inter:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=Roboto:wght@400;700&family=Playfair+Display:wght@400;700&family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* Pulso, identidade do painel: o formulário contínuo de contabilidade (papel zebrado verde,
+/* Telum, identidade do painel: o formulário contínuo de contabilidade (papel zebrado verde,
    furos de trator na margem). É o mundo de quem responde: fiscal, financeiro, notas.
    Cores: papel #f6f8f2, tinta #1c2a22, verde-formulário #2f6b4f, faixa #e2efdf, carimbo #b8352b.
    Tipo: Archivo em duas larguras; a expandida e pesada faz os títulos e os números do relatório.
@@ -292,7 +293,7 @@ textarea.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:
 </head>
 <body>
 <header class="top">
-  <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="var(--acc)"/><path d="M4 15h5l2.5-6 4 11 2.5-5H24" stroke="var(--bg)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Pulso</div>
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="var(--acc)"/><circle cx="19.5" cy="8.5" r="4" stroke="var(--bg)" stroke-width="2" fill="none"/><circle cx="19.5" cy="8.5" r="1.3" fill="var(--bg)"/><path d="M5.5 22.5l11-11M11 11.5h5.5v5.5" stroke="var(--bg)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Telum</div>
   <nav class="tabs" id="tabs" hidden>
     <a href="#responder" data-v="responder">Formulário</a>
     <a href="#editar" data-v="editar">Editar</a>
@@ -815,6 +816,7 @@ function renderTop(){
 function route(){
   const h=location.hash.slice(1);view=S.editor&&['editar','resultados'].includes(h)?h:!S.editor&&S.cloud&&['entrar','editar','resultados'].includes(h)?'entrar':'responder';
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
+  document.title=S.editor&&view!=='responder'?'Telum, central de marketing':(cfg.title||'Pesquisa de satisfação');
   renderTop();if(view==='editar'){renderEditor();for(const p of [$('#publink'),$('#publink2')])if(p)p.textContent=linkOf(SID)}renderForm();if(view==='resultados')renderResults();
 }
 function toast(msg,undo){const t=$('#toast');t.querySelector('span').textContent=msg;$('#undo').hidden=!undo;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),undo?7000:3500)}
@@ -849,8 +851,8 @@ document.addEventListener('click',e=>{
   if(act==='nologo'){cfg.logo='';renderEditor();changed();return}
   if(act==='nobg'){cfg.theme.bgImg='';renderEditor();changed();return}
   if(act==='nohead'){cfg.theme.headImg='';renderEditor();changed();return}
-  if(act==='exporttheme'){const t=JSON.stringify({pulsoTema:1,color:cfg.color,bg:cfg.bg,font:cfg.font,logo:cfg.logo,theme:cfg.theme});$('#thjson').value=t;navigator.clipboard?.writeText(t).then(()=>toast('Tema copiado.'),()=>toast('Tema no campo acima. Copie manualmente.'));return}
-  if(act==='importtheme'){let t;try{t=JSON.parse($('#thjson').value)}catch(e){toast('Esse texto não é um tema válido.');return}if(!t||!t.pulsoTema){toast('Esse texto não é um tema válido.');return}if(typeof t.logo==='string')cfg.logo=/^data:image\/(png|jpeg|webp);base64,[\w+/=]+$/.test(t.logo)?t.logo:cfg.logo;applyTheme(t);toast('Tema aplicado. Clique em Salvar pesquisa para publicar.');return}
+  if(act==='exporttheme'){const t=JSON.stringify({telumTema:1,color:cfg.color,bg:cfg.bg,font:cfg.font,logo:cfg.logo,theme:cfg.theme});$('#thjson').value=t;navigator.clipboard?.writeText(t).then(()=>toast('Tema copiado.'),()=>toast('Tema no campo acima. Copie manualmente.'));return}
+  if(act==='importtheme'){let t;try{t=JSON.parse($('#thjson').value)}catch(e){toast('Esse texto não é um tema válido.');return}if(!t||!(t.pulsoTema||t.telumTema)){toast('Esse texto não é um tema válido.');return}if(typeof t.logo==='string')cfg.logo=/^data:image\/(png|jpeg|webp);base64,[\w+/=]+$/.test(t.logo)?t.logo:cfg.logo;applyTheme(t);toast('Tema aplicado. Clique em Salvar pesquisa para publicar.');return}
   if(act==='savetheme'){const nm=($('#thname').value||'').trim();if(!nm){toast('Dê um nome ao tema.');$('#thname').focus();return}const t={name:nm.slice(0,40),color:cfg.color,bg:cfg.bg,font:cfg.font,theme:clone(cfg.theme)};const old=themes.slice();themes=[...themes.filter(x=>x.name!==t.name),t];storeThemes().then(()=>{toast('Tema salvo.');renderEditor()},()=>{themes=old;toast('Não foi possível salvar o tema.')});return}
   if(act==='copycsv'){navigator.clipboard?.writeText(csv().slice(1)).then(()=>toast('CSV copiado. Cole numa planilha.'),()=>toast('O navegador bloqueou a cópia.'));return}
   if(act==='csv'){const u=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='respostas-pesquisa.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return}

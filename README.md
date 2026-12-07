@@ -1,4 +1,6 @@
-# Pesquisa de satisfação
+# Telum (central de marketing da NFe Connect)
+
+Módulo atual: pesquisas de satisfação.
 
 Formulário público (sem login) + painel com editor e resultados. Dados no Supabase.
 
