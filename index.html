@@ -199,13 +199,16 @@ const DEF={title:'Feedback do cliente',intro:'Queremos saber de você sua experi
  {id:'q8',type:'long',title:'O que podemos melhorar?',req:false,options:[]},
  {id:'q9',type:'consent',title:'Consentimento',req:true,options:['Li e concordo que estas respostas sejam usadas para melhorar o produto e o atendimento.']}]};
 const S={sb:null,editor:false,cloud:false,ready:false,dl:null,loading:false};
-const SID='principal';
+const SID=(new URLSearchParams(location.search).get('p')||'principal').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,60)||'principal';
+let surveys=[],notFound=false;
+const linkOf=id=>location.origin+location.pathname+(id==='principal'?'':'?p='+encodeURIComponent(id));
+const slug=t=>(t||'pesquisa').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'pesquisa';
 let cfg=clone(DEF),saved=JSON.stringify(cfg),resp=[],ans={},ansP={},errs=new Set(),sent=false,sending=false,sendErr='',view='responder',lastDel=null,toastT=0;
 
 const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:d;
 function lum(h){const n=parseInt(h.slice(1),16);const c=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
 const onC=h=>lum(h)>.42?'#14161a':'#ffffff';
-const dirty=()=>JSON.stringify(cfg)!==saved;
+let dirty=()=>JSON.stringify(cfg)!==saved;
 const emptyV=v=>v==null||v===''||v===false||(Array.isArray(v)&&!v.length)||(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length);
 const missing=(q,v)=>q.type==='matrix'?q.options.some(r=>!(v&&v[r])):emptyV(v);
 
@@ -243,7 +246,7 @@ async function saveCfg(){
   const btn=$('#save');if(btn){btn.disabled=true;btn.textContent='Salvando…'}
   try{
     if(S.cloud){const {error}=await S.sb.from('surveys').upsert({id:SID,config:clone(cfg),updated_at:new Date().toISOString()});if(error)throw error} else LS.set('cfg',cfg);
-    saved=JSON.stringify(cfg);toast('Pesquisa salva. Quem abrir o formulário já vê esta versão.');
+    saved=JSON.stringify(cfg);toast('Pesquisa salva. Quem abrir o formulário já vê esta versão.');notFound=false;if(S.cloud)loadSurveys();
   }catch(e){toast('Não deu para salvar agora. Tente de novo.')}
   updSave();
 }
@@ -278,7 +281,7 @@ function formHTML(pv){
 }
 function renderForm(){
   document.documentElement.style.setProperty('--sb',hex(cfg.color,DEF.color));
-  $('#form').innerHTML=S.ready?formHTML(false):'<p class="loading">Carregando pesquisa…</p>';
+  $('#form').innerHTML=!S.ready?'<p class="loading">Carregando pesquisa…</p>':notFound&&!S.editor?'<p class="loading">Esta pesquisa não existe ou foi encerrada.</p>':formHTML(false);
   if(view==='editar') $('#prev').innerHTML=formHTML(true);
 }
 async function submit(){
@@ -298,6 +301,12 @@ function renderEditor(){
   if(!S.editor) return;
   const typeOpts=t=>Object.entries(TYPES).map(([k,l])=>`<option value="${k}"${k===t?' selected':''}>${l}</option>`).join('');
   $('#edside').innerHTML=`
+  ${S.cloud?`<div class="panel"><h3>Pesquisas</h3>
+    <label class="fld"><span>Pesquisa aberta</span><select class="in" id="pick">${(surveys.some(x=>x.id===SID)?surveys:[...surveys,{id:SID,title:'(nova, ainda não salva)'}]).map(x=>`<option value="${esc(x.id)}"${x.id===SID?' selected':''}>${esc(x.title||x.id)}</option>`).join('')}</select></label>
+    <p class="hint">Link desta pesquisa: <b id="publink2"></b> <button type="button" class="btn sm" data-act="copylink">Copiar link</button></p>
+    <div class="row" style="margin-top:12px"><label class="fld" style="margin:0"><span>Nova pesquisa</span><input class="in" id="newname" placeholder="Ex.: Clientes da loja" maxlength="60"></label>
+    <button type="button" class="btn" data-act="newblank">Criar em branco</button><button type="button" class="btn" data-act="newcopy">Duplicar esta</button></div>
+    <p class="hint">"Duplicar" copia perguntas, cores e logo desta pesquisa. As respostas não são copiadas.</p></div>`:''}
   <div class="panel"><h3>Aparência</h3>
     <label class="fld"><span>Título</span><input class="in" data-f="title" value="${esc(cfg.title)}"></label>
     <label class="fld"><span>Texto de abertura</span><textarea class="in" data-f="intro">${esc(cfg.intro)}</textarea></label>
@@ -401,7 +410,7 @@ function renderTop(){
 function route(){
   const h=location.hash.slice(1);view=S.editor&&['editar','resultados'].includes(h)?h:!S.editor&&S.cloud&&['entrar','editar','resultados'].includes(h)?'entrar':'responder';
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
-  renderTop();if(view==='editar'){renderEditor();const p=$('#publink');if(p)p.textContent=location.origin+location.pathname}renderForm();if(view==='resultados')renderResults();
+  renderTop();if(view==='editar'){renderEditor();for(const p of [$('#publink'),$('#publink2')])if(p)p.textContent=linkOf(SID)}renderForm();if(view==='resultados')renderResults();
 }
 function toast(msg,undo){const t=$('#toast');t.querySelector('span').textContent=msg;$('#undo').hidden=!undo;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),undo?7000:3500)}
 
@@ -423,6 +432,8 @@ document.addEventListener('click',e=>{
   if(act==='copycsv'){navigator.clipboard?.writeText(csv().slice(1)).then(()=>toast('CSV copiado. Cole numa planilha.'),()=>toast('O navegador bloqueou a cópia.'));return}
   if(act==='csv'){const u=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='respostas-pesquisa.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return}
   if(act==='reload'){loadResponses();return}
+  if(act==='copylink'){navigator.clipboard?.writeText(linkOf(SID)).then(()=>toast('Link copiado.'),()=>toast('Copie o link manualmente.'));return}
+  if(act==='newblank'||act==='newcopy'){createSurvey(act==='newcopy');return}
   if(act==='logout'){S.sb&&S.sb.auth.signOut();return}
   const pr=e.target.closest('[data-preset]');if(pr){const p=PRESETS[+pr.dataset.preset];cfg.color=p[0];cfg.bg=p[1];renderEditor();return}
   const qi=e.target.closest('.qi');
@@ -443,7 +454,24 @@ document.addEventListener('input',e=>{
     else if(f==='type'){q.type=t.value;if(HASOPT(q.type)&&!q.options.length)q.options=q.type==='matrix'?['Item 1','Item 2']:['Opção 1','Opção 2'];if(q.type==='consent')q.options=[q.options[0]||'Li e concordo com o uso destas respostas.'];if(!q.cols||!q.cols.length)q.cols=MCOLS.slice();delete ansP[q.id];renderEditor();return}
     changed()}
 });
-document.addEventListener('change',e=>{if(e.target.id==='logo')loadLogo(e.target.files[0])});
+document.addEventListener('change',e=>{if(e.target.id==='logo')loadLogo(e.target.files[0]);if(e.target.id==='pick'){if(dirty()&&!e.target.dataset.sure){e.target.dataset.sure=1;e.target.value=SID;toast('Há alterações não salvas. Salve, ou escolha de novo para sair sem salvar.');return}go(e.target.value)}});
+function go(id){dirty=()=>false;location.href=location.pathname+(id==='principal'?'':'?p='+encodeURIComponent(id))+'#editar'}
+async function loadSurveys(){
+  if(!S.cloud||!S.editor)return;
+  const {data,error}=await S.sb.from('surveys').select('id,config,updated_at').order('updated_at',{ascending:false});
+  if(!error)surveys=(data||[]).map(x=>({id:x.id,title:x.config&&typeof x.config.title==='string'&&x.config.title?x.config.title:x.id}));
+  if(view==='editar')renderEditor(),route();
+}
+async function createSurvey(copy){
+  const name=($('#newname').value||'').trim();if(!name){toast('Dê um nome para a nova pesquisa.');$('#newname').focus();return}
+  if(dirty()){toast('Salve a pesquisa atual antes de criar outra.');return}
+  const id=slug(name)+'-'+Math.random().toString(36).slice(2,6);
+  const base=copy?clone(cfg):clone(DEF);base.title=name;
+  if(copy)base.questions=base.questions.map(q=>({...q}));
+  const {error}=await S.sb.from('surveys').insert({id,config:base,updated_at:new Date().toISOString()});
+  if(error){toast('Não foi possível criar a pesquisa.');return}
+  go(id);
+}
 addEventListener('hashchange',route);
 addEventListener('beforeunload',e=>{if(S.editor&&dirty()){e.preventDefault();e.returnValue=''}});
 
@@ -458,7 +486,7 @@ async function setSession(session){
   if(session){const {data}=await S.sb.from('admins').select('email').limit(1);ok=!!(data&&data.length)}
   const was=S.editor;S.editor=ok;
   if(session&&!ok){$('#lmsg').textContent='Esta conta não tem permissão de administrador.';await S.sb.auth.signOut();return}
-  if(ok&&!was){if(!location.hash||location.hash==='#entrar')location.hash='resultados';loadResponses()}
+  if(ok&&!was){if(!location.hash||location.hash==='#entrar')location.hash='resultados';loadResponses();loadSurveys()}
   if(!ok){resp=[]}
   route();
 }
@@ -467,7 +495,7 @@ async function boot(){
   if(!C.url||!C.anonKey||!window.supabase){useLocal();return}
   S.sb=window.supabase.createClient(C.url,C.anonKey);S.cloud=true;
   const t=setTimeout(()=>{if(!S.ready){S.ready=true;route();toast('A pesquisa ainda não carregou. Verifique sua internet.')}},10000);
-  try{const {data,error}=await S.sb.from('surveys').select('config').eq('id',SID).maybeSingle();if(error)throw error;if(data&&data.config&&Array.isArray(data.config.questions)){cfg=sanitize(data.config);saved=JSON.stringify(cfg)}else saved='';}
+  try{const {data,error}=await S.sb.from('surveys').select('config').eq('id',SID).maybeSingle();if(error)throw error;notFound=!data;if(data&&data.config&&Array.isArray(data.config.questions)){cfg=sanitize(data.config);saved=JSON.stringify(cfg)}else saved='';}
   catch(e){toast('Não foi possível carregar a pesquisa salva.')}
   clearTimeout(t);S.ready=true;route();
   const {data:{session}}=await S.sb.auth.getSession();await setSession(session);
