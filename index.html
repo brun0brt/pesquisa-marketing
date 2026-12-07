@@ -150,7 +150,7 @@ input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-rad
 .kpi+.kpi{padding-left:18px;border-left:1px solid var(--line)}
 .kpi .v{font-size:clamp(36px,5.5vw,56px);font-weight:800;font-stretch:125%;line-height:1;white-space:nowrap;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .kpi .l{font-size:14px;color:var(--mut);margin-top:6px}
-.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.grid{display:grid;gap:18px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
 .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:20px 22px 20px 44px}
 .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:26px;border-right:1px dashed var(--line);background:radial-gradient(circle at 13px 14px,var(--hole) 0 5px,transparent 5.5px) 0 0/26px 28px repeat-y}
 .card h4{margin:0 0 4px;font-size:17px;font-weight:700;font-stretch:100%;line-height:1.3}
@@ -186,6 +186,26 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;align-items:center;gap:12px;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 32px)}
 #toast.on{display:flex}#toast button{background:none;border:1px solid currentColor;color:inherit;border-radius:6px;padding:6px 10px;min-height:36px}
 #login h3{font-size:24px}
+.filters{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end;padding:14px 0 18px;margin-bottom:6px}
+.filters .fld{margin:0;flex:0 1 220px}
+.fcount{margin:0 0 0 auto;font-size:14px;color:var(--mut);display:flex;align-items:center;gap:10px;min-height:44px}
+.printonly{display:none}
+.lead{margin:0 0 12px;font-size:15px}
+.of{font-size:18px;color:var(--mut);font-weight:600;font-stretch:100%;letter-spacing:0}
+.nps{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}.nps .sub{flex:1 1 200px;margin:0 0 4px}
+.st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:16px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.st div{padding:8px 10px 8px 0}.st div+div{padding-left:10px;border-left:1px solid var(--line)}
+.st dt{font-size:12px;color:var(--mut)}.st dd{margin:2px 0 0;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dist{display:flex;align-items:flex-end;gap:4px;height:110px;margin-top:16px}
+.dist div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.dist i{display:block;width:100%;border-radius:2px 2px 0 0;min-height:2px}
+.dist span{font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
+.mx{padding:8px 0}.mx+.mx{border-top:1px dashed var(--line)}
+.mxh{display:flex;justify-content:space-between;gap:12px;font-size:15px}.mxh b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mx .stack3{margin:6px 0 0;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.tsearch{margin-bottom:10px;min-height:40px}
+@media(max-width:600px){.st{grid-template-columns:repeat(2,minmax(0,1fr))}.st div:nth-child(3){padding-left:0;border-left:0}.fcount{margin-left:0}.filters .fld{flex:1 1 100%}}
+@media print{.top,.noprint,#toast{display:none!important}.printonly{display:block}body{background:#fff;color:#000}.band{padding:0}.card{break-inside:avoid;border-color:#bbb}.card::before{display:none}.card{padding-left:18px}.grid{display:block}.grid .card{margin-bottom:12px}.view:not(#v-resultados){display:none!important}.txts{max-height:none}.tsearch{display:none}.bar:nth-of-type(odd),.txts li:nth-child(odd){background:#eef5ec;-webkit-print-color-adjust:exact;print-color-adjust:exact}.stack3 i,.dist i,.trend i,.bar .bt i,.leg b{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media(max-width:600px){.scale{grid-template-columns:repeat(6,minmax(0,1fr))}.zones{display:none}.stat{margin-left:0;width:100%}.bar{grid-template-columns:minmax(0,1fr) auto}.bar .bt{grid-column:1/-1;grid-row:2}.mrow{grid-template-columns:minmax(0,1fr)}.kpi+.kpi{border-left:0;padding-left:0}.card{padding-left:22px}.card::before{display:none}.stage::before{height:180px}}
 @media(prefers-reduced-motion:no-preference){.survey.done .sv-head{animation:stamp .5s cubic-bezier(.16,1,.3,1) both}@keyframes stamp{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}.opt,.star{transition:background .15s,color .15s,border-color .15s}.prog b i{transition:width .3s ease}}
 </style>
@@ -247,7 +267,7 @@ const SID=(new URLSearchParams(location.search).get('p')||'principal').toLowerCa
 let surveys=[],notFound=false;
 const linkOf=id=>location.origin+location.pathname+(id==='principal'?'':'?p='+encodeURIComponent(id));
 const slug=t=>(t||'pesquisa').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'pesquisa';
-let cfg=clone(DEF),saved=JSON.stringify(cfg),resp=[],ans={},ansP={},errs=new Set(),sent=false,sending=false,sendErr='',view='responder',lastDel=null,toastT=0;
+let tStart=0,cfg=clone(DEF),saved=JSON.stringify(cfg),resp=[],ans={},ansP={},errs=new Set(),sent=false,sending=false,sendErr='',view='responder',lastDel=null,toastT=0;
 
 const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:d;
 function lum(h){const n=parseInt(h.slice(1),16);const c=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
@@ -333,9 +353,9 @@ async function submit(){
   const miss=cfg.questions.filter(q=>q.req&&missing(q,ans[q.id]));
   errs=new Set(miss.map(q=>q.id));sendErr='';
   if(miss.length){renderForm();document.getElementById('q-'+miss[0].id)?.scrollIntoView({block:'center'});return}
-  const a={};for(const q of cfg.questions){const v=ans[q.id];if(!emptyV(v))a[q.id]=typeof v==='string'?v.trim().slice(0,3000):v;const ot=(ans[q.id+'__o']||'').trim();if(q.other&&ot&&(v===OTH||(Array.isArray(v)&&v.includes(OTH))))a[q.id+'__o']=ot.slice(0,300)}
+  const a={};if(tStart){a._dur=Math.min(3600,Math.round((Date.now()-tStart)/1000))}for(const q of cfg.questions){const v=ans[q.id];if(!emptyV(v))a[q.id]=typeof v==='string'?v.trim().slice(0,3000):v;const ot=(ans[q.id+'__o']||'').trim();if(q.other&&ot&&(v===OTH||(Array.isArray(v)&&v.includes(OTH))))a[q.id+'__o']=ot.slice(0,300)}
   sending=true;renderForm();
-  try{await addResponse({id:nid(),at:Date.now(),a});sent=true;ans={};window.scrollTo(0,0)}
+  try{await addResponse({id:nid(),at:Date.now(),a});sent=true;ans={};tStart=0;window.scrollTo(0,0)}
   catch(e){sendErr='Não foi possível enviar agora. Verifique sua internet e tente de novo.'}
   sending=false;renderForm();
 }
@@ -398,50 +418,76 @@ const pct=(c,t)=>t?Math.round(c/t*100):0;
 const barRow=(l,c,t)=>`<div class="bar"><span class="bl" title="${esc(l)}">${esc(l)}</span><span class="bt"><i style="width:${pct(c,t)}%"></i></span><span class="bv">${c} · ${pct(c,t)}%</span></div>`;
 function npsOf(vals){const t=vals.length,p=vals.filter(v=>v>=9).length,d=vals.filter(v=>v<=6).length;return {t,p,d,n:t-p-d,s:t?Math.round((p-d)/t*100):0}}
 const dkey=d=>`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+let RS=[];const F={days:'all',q:'',v:''};
+const num=x=>x.toFixed(1).replace('.',',');
+function stats(a){if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y),n=s.length,m=s.reduce((x,y)=>x+y,0)/n,md=n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2,sd=Math.sqrt(s.reduce((x,y)=>x+(y-m)**2,0)/(n>1?n-1:1));return {n,m,md,sd,min:s[0],max:s[n-1]}}
+const statsHTML=st=>st?`<dl class="st"><div><dt>Média</dt><dd>${num(st.m)}</dd></div><div><dt>Mediana</dt><dd>${num(st.md)}</dd></div><div><dt>Desvio padrão</dt><dd>${st.n>1?num(st.sd):'–'}</dd></div><div><dt>Menor e maior</dt><dd>${st.min} a ${st.max}</dd></div></dl>`:'';
+const FILTQ=()=>cfg.questions.filter(q=>q.type==='single'||q.type==='yesno');
+function respF(){
+  const lim=F.days==='all'?0:Date.now()-(+F.days)*864e5;
+  return resp.filter(r=>r.at>=lim&&(!F.q||!F.v||r.a[F.q]===F.v));
+}
+const MCOL=['#c8473d','#e3a03c','#8cbf8f','#2f6b4f'];
 function qCard(q){
-  const vals=resp.map(r=>r.a[q.id]).filter(v=>!emptyV(v));const t=vals.length;
-  const head=`<h4>${esc(q.title||'Pergunta sem título')}</h4><p class="sub">${TYPES[q.type]} · ${t} resposta${t===1?'':'s'}</p>`;
-  if(!t) return `<div class="card">${head}<p class="sub">Ainda sem respostas.</p></div>`;
+  const vals=RS.map(r=>r.a[q.id]).filter(v=>!emptyV(v));const t=vals.length;
+  const head=`<h4>${esc(q.title||'Pergunta sem título')}</h4><p class="sub">${TYPES[q.type]}, ${t} resposta${t===1?'':'s'}</p>`;
+  if(!t) return `<div class="card">${head}<p class="sub">Nenhuma resposta neste filtro.</p></div>`;
   if(q.type==='nps'){const nv=vals.map(Number).filter(n=>n>=0&&n<=10),N=npsOf(nv);
-    return `<div class="card">${head}<div class="big">${N.s>0?'+':''}${N.s}</div><p class="sub" style="margin:4px 0 0">NPS (promotores menos detratores)</p>
+    return `<div class="card">${head}<div class="nps"><div class="big">${N.s>0?'+':''}${N.s}</div><p class="sub">NPS: % de promotores menos % de detratores. Vai de −100 a +100.</p></div>
     <div class="stack3"><i style="width:${pct(N.d,N.t)}%;background:#e5484d"></i><i style="width:${pct(N.n,N.t)}%;background:#c9ced6"></i><i style="width:${pct(N.p,N.t)}%;background:#30a46c"></i></div>
-    <div class="leg"><span><b style="background:#e5484d"></b>Detratores 0–6: ${N.d}</span><span><b style="background:#c9ced6"></b>Neutros 7–8: ${N.n}</span><span><b style="background:#30a46c"></b>Promotores 9–10: ${N.p}</span></div>
-    <div style="margin-top:12px">${[10,9,8,7,6,5,4,3,2,1,0].map(n=>barRow('Nota '+n,nv.filter(v=>v===n).length,N.t)).join('')}</div></div>`}
-  if(q.type==='stars'){const nv=vals.map(Number).filter(n=>n>=1&&n<=5),avg=nv.reduce((a,b)=>a+b,0)/(nv.length||1);
-    return `<div class="card">${head}<div class="big">${avg.toFixed(1).replace('.',',')}<span style="font-size:18px;color:var(--mut)"> de 5</span></div><div style="margin-top:12px">${[5,4,3,2,1].map(n=>barRow(n+' estrela'+(n>1?'s':''),nv.filter(v=>v===n).length,nv.length)).join('')}</div></div>`}
+    <div class="leg"><span><b style="background:#e5484d"></b>Detratores (0 a 6): ${N.d}, ${pct(N.d,N.t)}%</span><span><b style="background:#c9ced6"></b>Neutros (7 e 8): ${N.n}, ${pct(N.n,N.t)}%</span><span><b style="background:#30a46c"></b>Promotores (9 e 10): ${N.p}, ${pct(N.p,N.t)}%</span></div>
+    ${statsHTML(stats(nv))}
+    <div class="dist">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>{const c=nv.filter(v=>v===n).length,mx=Math.max(1,...[0,1,2,3,4,5,6,7,8,9,10].map(k=>nv.filter(v=>v===k).length));return `<div title="Nota ${n}: ${c}"><span>${c||''}</span><i style="height:${c/mx*100}%;background:${n<=6?'#e5484d':n<=8?'#a3a9b3':'#30a46c'}"></i><span>${n}</span></div>`}).join('')}</div></div>`}
+  if(q.type==='stars'){const nv=vals.map(Number).filter(n=>n>=1&&n<=5),st=stats(nv);
+    return `<div class="card">${head}<div class="big">${num(st.m)}<span class="of"> de 5</span></div>${statsHTML(st)}<div style="margin-top:12px">${[5,4,3,2,1].map(n=>barRow(n+' estrela'+(n>1?'s':''),nv.filter(v=>v===n).length,nv.length)).join('')}</div></div>`}
   if(q.type==='single'||q.type==='yesno'||q.type==='multi'){
     const opts=q.type==='yesno'?['Sim','Não']:q.options.slice(),cnt={};
+    if(q.other&&!opts.includes(OTH))opts.push(OTH);
     for(const v of vals)for(const o of (Array.isArray(v)?v:[v])){const k=String(o);cnt[k]=(cnt[k]||0)+1;if(!opts.includes(k))opts.push(k)}
     const rows=opts.map(o=>[o,cnt[o]||0]).sort((a,b)=>b[1]-a[1]);
-    const outs=q.other?resp.filter(r=>r.a[q.id+'__o']).slice(-20).reverse():[];
-    return `<div class="card">${head}${q.type==='multi'?'<p class="sub">Cada pessoa pode marcar mais de uma; a % é sobre quem respondeu.</p>':''}${rows.map(([o,c])=>barRow(o,c,t)).join('')}${outs.length?`<p class="sub" style="margin:14px 0 4px">O que escreveram em “Outro”</p><ul class="txts">${outs.map(r=>`<li>${esc(r.a[q.id+'__o'])}</li>`).join('')}</ul>`:''}</div>`}
-  if(q.type==='matrix'){const sc=q.cols;const cell=(r,c)=>vals.filter(v=>v&&v[r]===c).length;
-    return `<div class="card">${head}<div class="scroll"><table><thead><tr><th></th>${sc.map(c=>`<th style="text-align:right">${esc(c)}</th>`).join('')}</tr></thead><tbody>${q.options.map(r=>{const tot=sc.reduce((a,c)=>a+cell(r,c),0),mx=Math.max(1,...sc.map(c=>cell(r,c)));return `<tr><td>${esc(r)}</td>${sc.map(c=>{const n=cell(r,c);return `<td style="text-align:right;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--acc) ${Math.round(n/mx*35)}%,transparent)">${n}<small style="color:var(--mut)"> ${pct(n,tot)}%</small></td>`}).join('')}</tr>`}).join('')}</tbody></table></div></div>`}
-  if(q.type==='consent'){return `<div class="card">${head}${barRow('Aceitou',vals.filter(v=>v===true).length,resp.length)}</div>`}
-  const list=resp.filter(r=>!emptyV(r.a[q.id])).slice(-30).reverse();
-  return `<div class="card">${head}<ul class="txts">${list.map(r=>`<li>${esc(r.a[q.id])}<small>${new Date(r.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small></li>`).join('')}</ul></div>`;
+    const outs=q.other?RS.filter(r=>r.a[q.id+'__o']).slice(-20).reverse():[];
+    const top=rows[0]&&rows[0][1]?`<p class="lead">Mais escolhida: <b>${esc(rows[0][0])}</b>, ${pct(rows[0][1],t)}% de quem respondeu.</p>`:'';
+    return `<div class="card">${head}${top}${q.type==='multi'?'<p class="sub">Cada pessoa pode marcar mais de uma, então a soma passa de 100%.</p>':''}${rows.map(([o,c])=>barRow(o,c,t)).join('')}${outs.length?`<p class="sub" style="margin:14px 0 4px">O que escreveram em “Outro”</p><ul class="txts">${outs.map(r=>`<li>${esc(r.a[q.id+'__o'])}</li>`).join('')}</ul>`:''}</div>`}
+  if(q.type==='matrix'){const sc=q.cols,scored=sc.filter(c=>!/não usei|n\/a|não se aplica/i.test(c));
+    const cell=(r,c)=>vals.filter(v=>v&&v[r]===c).length;
+    const colr=c=>{const i=scored.indexOf(c);if(i<0)return '#c9ced6';return MCOL[Math.round(i*(MCOL.length-1)/Math.max(1,scored.length-1))]};
+    const rowsH=q.options.map(r=>{const tot=sc.reduce((a,c)=>a+cell(r,c),0);const sv=[];scored.forEach((c,i)=>{for(let k=0;k<cell(r,c);k++)sv.push(i+1)});const st=stats(sv);
+      return `<div class="mx"><div class="mxh"><span>${esc(r)}</span><b>${st?num(st.m)+' de '+scored.length:'sem nota'}</b></div><div class="stack3" role="img" aria-label="${esc(r)}: ${sc.map(c=>esc(c)+' '+cell(r,c)).join(', ')}">${sc.map(c=>{const n=cell(r,c);return n?`<i style="width:${pct(n,tot)}%;background:${colr(c)}" title="${esc(c)}: ${n} (${pct(n,tot)}%)"></i>`:''}).join('')}</div></div>`}).join('');
+    return `<div class="card">${head}<p class="sub">Nota média: ${scored.map((c,i)=>esc(c)+' = '+(i+1)).join(', ')}.</p>${rowsH}<div class="leg" style="margin-top:12px">${sc.map(c=>`<span><b style="background:${colr(c)}"></b>${esc(c)}</span>`).join('')}</div></div>`}
+  if(q.type==='consent'){return `<div class="card">${head}${barRow('Aceitou',vals.filter(v=>v===true).length,RS.length)}</div>`}
+  const list=RS.filter(r=>!emptyV(r.a[q.id])).slice().reverse();
+  return `<div class="card">${head}<input class="in tsearch" type="search" data-ts="${esc(q.id)}" placeholder="Buscar nas respostas" aria-label="Buscar nas respostas de ${esc(q.title)}"><ul class="txts" id="ts-${esc(q.id)}">${list.map(r=>`<li>${esc(r.a[q.id])}<small>${new Date(r.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small></li>`).join('')}</ul></div>`;
 }
 function renderResults(){
   const el=$('#res');if(!S.editor){el.innerHTML='';return}
-  const n=resp.length;
-  const head=`<div class="rhead"><div><h2>${n?`${n} resposta${n>1?'s':''} coletada${n>1?'s':''}`:'Resultados'}</h2></div><div class="row" style="gap:8px"><button type="button" class="btn" data-act="reload">${S.loading?'Atualizando…':'Atualizar'}</button><button type="button" class="btn" data-act="copycsv"${n?'':' disabled'}>Copiar CSV</button><button type="button" class="btn pri" data-act="csv"${n?'':' disabled'}>Baixar CSV</button></div></div>`;
-  if(!n){el.innerHTML=head+`<div class="card empty"><h3>Nenhuma resposta ainda</h3><p>Abra a aba Formulário e envie uma resposta de teste, ou compartilhe a página com seus clientes.</p><a class="btn pri" href="#responder" style="display:inline-flex;align-items:center;text-decoration:none">Abrir o formulário</a></div>`;return}
-  const now=new Date(),wk=resp.filter(r=>now-r.at<7*864e5).length;
+  const N0=resp.length;RS=respF();const n=RS.length;
+  const head=`<div class="rhead"><div><h2>${N0?`${N0} resposta${N0>1?'s':''} coletada${N0>1?'s':''}`:'Resultados'}</h2><p class="sub" style="margin:8px 0 0">${esc(cfg.title||'')}</p></div><div class="row noprint" style="gap:8px"><button type="button" class="btn" data-act="reload">${S.loading?'Atualizando…':'Atualizar'}</button><button type="button" class="btn" data-act="print"${N0?'':' disabled'}>Imprimir ou salvar PDF</button><button type="button" class="btn" data-act="copycsv"${N0?'':' disabled'}>Copiar CSV</button><button type="button" class="btn pri" data-act="csv"${N0?'':' disabled'}>Baixar CSV</button></div></div>`;
+  if(!N0){el.innerHTML=head+`<div class="card empty"><h3>Nenhuma resposta ainda</h3><p>Abra a aba Formulário e envie uma resposta de teste, ou compartilhe o link com seus clientes.</p><a class="btn pri" href="#responder" style="display:inline-flex;align-items:center;text-decoration:none">Abrir o formulário</a></div>`;return}
+  const fq=FILTQ(),cq=fq.find(q=>q.id===F.q),fv=cq?(cq.type==='yesno'?['Sim','Não']:cq.options):[];
+  const bar=`<div class="filters noprint"><label class="fld"><span>Período</span><select class="in" id="f-days">${[['all','Todo o período'],['7','Últimos 7 dias'],['30','Últimos 30 dias'],['90','Últimos 90 dias']].map(([v,l])=>`<option value="${v}"${F.days===v?' selected':''}>${l}</option>`).join('')}</select></label>
+   ${fq.length?`<label class="fld"><span>Filtrar por pergunta</span><select class="in" id="f-q"><option value="">Nenhuma</option>${fq.map(q=>`<option value="${esc(q.id)}"${F.q===q.id?' selected':''}>${esc((q.title||'').slice(0,50))}</option>`).join('')}</select></label>
+   <label class="fld"><span>Resposta</span><select class="in" id="f-v"${cq?'':' disabled'}><option value="">Todas</option>${fv.map(o=>`<option${F.v===o?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`:''}
+   <p class="fcount">${n===N0?`Mostrando todas as ${N0} respostas`:`Mostrando ${n} de ${N0} respostas`}${n!==N0?` <button type="button" class="btn sm" data-act="clearf">Limpar filtros</button>`:''}</p></div>`;
+  const pf=n!==N0?`<p class="sub printonly">Filtro aplicado: ${n} de ${N0} respostas.</p>`:'';
+  if(!n){el.innerHTML=head+bar+`<div class="card empty"><h3>Nenhuma resposta neste filtro</h3><p>Escolha outro período ou outra resposta.</p><button type="button" class="btn pri" data-act="clearf">Limpar filtros</button></div>`;return}
+  const now=new Date(),wk=RS.filter(r=>now-r.at<7*864e5).length;
   const nq=cfg.questions.find(q=>q.type==='nps'),sq=cfg.questions.find(q=>q.type==='stars');
-  let k=`<div class="kpi"><div class="v">${n}</div><div class="l">respostas no total</div></div><div class="kpi"><div class="v">${wk}</div><div class="l">nos últimos 7 dias</div></div>`;
-  if(nq){const N=npsOf(resp.map(r=>r.a[nq.id]).filter(v=>typeof v==='number'));k+=`<div class="kpi"><div class="v">${N.t?(N.s>0?'+':'')+N.s:'–'}</div><div class="l">NPS</div></div>`}
-  if(sq){const v=resp.map(r=>r.a[sq.id]).filter(v=>typeof v==='number');k+=`<div class="kpi"><div class="v">${v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1).replace('.',','):'–'}</div><div class="l">média de estrelas</div></div>`}
+  let k=`<div class="kpi"><div class="v">${n}</div><div class="l">respostas${n!==N0?' no filtro':''}</div></div><div class="kpi"><div class="v">${wk}</div><div class="l">nos últimos 7 dias</div></div>`;
+  if(nq){const N=npsOf(RS.map(r=>r.a[nq.id]).filter(v=>typeof v==='number'));k+=`<div class="kpi"><div class="v">${N.t?(N.s>0?'+':'')+N.s:'–'}</div><div class="l">NPS, com ${N.p} promotor${N.p===1?'':'es'} e ${N.d} detrator${N.d===1?'':'es'}</div></div>`}
+  if(sq){const v=RS.map(r=>r.a[sq.id]).filter(v=>typeof v==='number');k+=`<div class="kpi"><div class="v">${v.length?num(v.reduce((a,b)=>a+b,0)/v.length):'–'}</div><div class="l">média de estrelas</div></div>`}
+  const du=RS.map(r=>r.a._dur).filter(x=>typeof x==='number'&&x>0);
+  if(du.length){const md=stats(du).md;k+=`<div class="kpi"><div class="v">${md<60?Math.round(md)+'s':Math.round(md/60)+'min'}</div><div class="l">tempo típico para responder</div></div>`}
   const days=[...Array(14)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-13+i);return {d,c:0}});
-  const idx={};days.forEach((x,i)=>idx[dkey(x.d)]=i);for(const r of resp){const i=idx[dkey(new Date(r.at))];if(i!=null)days[i].c++}
+  const idx={};days.forEach((x,i)=>idx[dkey(x.d)]=i);for(const r of RS){const i=idx[dkey(new Date(r.at))];if(i!=null)days[i].c++}
   const mx=Math.max(1,...days.map(x=>x.c));
-  const trend=`<div class="card" style="margin-bottom:16px"><h4>Respostas por dia</h4><p class="sub">Últimos 14 dias</p><div class="trend">${days.map(x=>`<div title="${x.d.toLocaleDateString('pt-BR')}: ${x.c}"><span>${x.c||''}</span><i style="height:${x.c/mx*100}%"></i><span>${x.d.getDate()}</span></div>`).join('')}</div></div>`;
-  const rows=resp.slice().reverse().slice(0,200);
-  const table=`<div class="card" style="margin-top:16px"><h4>Todas as respostas</h4><p class="sub">Mais recentes primeiro${n>200?' (mostrando 200; o CSV traz todas)':''}</p><div class="scroll"><table><thead><tr><th>Data</th>${cfg.questions.map(q=>`<th>${esc((q.title||'').slice(0,40))}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map(r=>`<tr><td class="n">${new Date(r.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</td>${cfg.questions.map(q=>`<td>${esc(fmtA(r,q))}</td>`).join('')}<td><button type="button" class="btn sm" data-delr="${esc(r.id)}">Excluir</button></td></tr>`).join('')}</tbody></table></div></div>`;
-  el.innerHTML=head+`<div class="kpis">${k}</div>`+trend+`<div class="grid">${cfg.questions.map(qCard).join('')}</div>`+table;
+  const trend=`<div class="card" style="margin-bottom:18px"><h4>Respostas por dia</h4><p class="sub">Últimos 14 dias</p><div class="trend">${days.map(x=>`<div title="${x.d.toLocaleDateString('pt-BR')}: ${x.c}"><span>${x.c||''}</span><i style="height:${x.c/mx*100}%"></i><span>${x.d.getDate()}</span></div>`).join('')}</div></div>`;
+  const rows=RS.slice().reverse().slice(0,200);
+  const table=`<div class="card noprint" style="margin-top:18px"><h4>Todas as respostas</h4><p class="sub">Mais recentes primeiro${n>200?'. Mostrando 200; o CSV traz todas':''}</p><div class="scroll"><table><thead><tr><th>Data</th>${cfg.questions.map(q=>`<th>${esc((q.title||'').slice(0,40))}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map(r=>`<tr><td class="n">${new Date(r.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</td>${cfg.questions.map(q=>`<td>${esc(fmtA(r,q))}</td>`).join('')}<td><button type="button" class="btn sm" data-delr="${esc(r.id)}">Excluir</button></td></tr>`).join('')}</tbody></table></div></div>`;
+  el.innerHTML=head+bar+pf+`<div class="kpis">${k}</div>`+trend+`<div class="grid">${cfg.questions.map(qCard).join('')}</div>`+table;
 }
 function csv(){
   const qs=cfg.questions,cell=c=>{c=String(c??'');if(/^[=+\-@]/.test(c))c="'"+c;return /[";\r\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c};
-  const rows=[['Data','Hora',...qs.map(q=>q.title)],...resp.map(r=>{const d=new Date(r.at);return [d.toLocaleDateString('pt-BR'),d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),...qs.map(q=>fmtA(r,q))]})];
+  const rows=[['Data','Hora',...qs.map(q=>q.title)],...respF().map(r=>{const d=new Date(r.at);return [d.toLocaleDateString('pt-BR'),d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),...qs.map(q=>fmtA(r,q))]})];
   return '﻿'+rows.map(r=>r.map(cell).join(';')).join('\r\n');
 }
 
@@ -468,7 +514,7 @@ document.addEventListener('click',e=>{
     else if(q.type==='consent')A[q.id]=A[q.id]===true?undefined:true;
     else if(q.type==='multi'){const s=Array.isArray(A[q.id])?A[q.id].slice():[];const i=s.indexOf(raw);i<0?s.push(raw):s.splice(i,1);A[q.id]=s}
     else A[q.id]=A[q.id]===raw?undefined:raw;
-    if(A===ans){errs.delete(q.id)}
+    if(A===ans){errs.delete(q.id);if(!tStart)tStart=Date.now()}
     const y=window.scrollY;renderForm();window.scrollTo(0,y);return}
   const act=e.target.closest('[data-act]')?.dataset.act;
   if(act==='again'){sent=false;renderForm();return}
@@ -477,6 +523,8 @@ document.addEventListener('click',e=>{
   if(act==='copycsv'){navigator.clipboard?.writeText(csv().slice(1)).then(()=>toast('CSV copiado. Cole numa planilha.'),()=>toast('O navegador bloqueou a cópia.'));return}
   if(act==='csv'){const u=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='respostas-pesquisa.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return}
   if(act==='reload'){loadResponses();return}
+  if(act==='print'){window.print();return}
+  if(act==='clearf'){F.days='all';F.q='';F.v='';renderResults();return}
   if(act==='copylink'){navigator.clipboard?.writeText(linkOf(SID)).then(()=>toast('Link copiado.'),()=>toast('Copie o link manualmente.'));return}
   if(act==='newblank'||act==='newcopy'){createSurvey(act==='newcopy');return}
   if(act==='logout'){S.sb&&S.sb.auth.signOut();return}
@@ -492,14 +540,15 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{e.preventDefault();if(!e.target.dataset.pv)submit()});
 document.addEventListener('input',e=>{
   const t=e.target;
-  if(t.classList.contains('txt')){const A=t.closest('.survey').dataset.pv?ansP:ans;A[t.dataset.q]=t.value;const pf=t.closest('.survey').querySelector('.prog');if(pf)pf.outerHTML=progHTML(A);const fq=t.closest('.q');const qq=cfg.questions.find(x=>x.id===t.dataset.q);if(fq&&qq)fq.classList.toggle('ok',!missing(qq,A[qq.id]));if(A===ans&&errs.delete(t.dataset.q)){const f=t.closest('.q');f&&f.classList.remove('err')}return}
+  if(t.dataset.ts!=null){const qv=t.value.trim().toLowerCase();document.querySelectorAll('#ts-'+CSS.escape(t.dataset.ts)+' li').forEach(li=>li.hidden=!!qv&&!li.textContent.toLowerCase().includes(qv));return}
+  if(t.classList.contains('txt')){const A=t.closest('.survey').dataset.pv?ansP:ans;if(A===ans&&!tStart)tStart=Date.now();A[t.dataset.q]=t.value;const pf=t.closest('.survey').querySelector('.prog');if(pf)pf.outerHTML=progHTML(A);const fq=t.closest('.q');const qq=cfg.questions.find(x=>x.id===t.dataset.q);if(fq&&qq)fq.classList.toggle('ok',!missing(qq,A[qq.id]));if(A===ans&&errs.delete(t.dataset.q)){const f=t.closest('.q');f&&f.classList.remove('err')}return}
   if(t.dataset.f){cfg[t.dataset.f]=t.value;changed();return}
   const qi=t.closest('.qi');if(qi&&t.dataset.qf){const q=cfg.questions[+qi.dataset.i],f=t.dataset.qf;
     if(f==='title')q.title=t.value;else if(f==='options')q.options=t.value.split('\n').map(s=>s.trim()).filter(Boolean);else if(f==='req')q.req=t.checked;else if(f==='other'){q.other=t.checked;delete ansP[q.id]}else if(f==='cols')q.cols=t.value.split('\n').map(s=>s.trim()).filter(Boolean);else if(f==='consent')q.options=[t.value];
     else if(f==='type'){q.type=t.value;if(HASOPT(q.type)&&!q.options.length)q.options=q.type==='matrix'?['Item 1','Item 2']:['Opção 1','Opção 2'];if(q.type==='consent')q.options=[q.options[0]||'Li e concordo com o uso destas respostas.'];if(!q.cols||!q.cols.length)q.cols=MCOLS.slice();delete ansP[q.id];renderEditor();return}
     changed()}
 });
-document.addEventListener('change',e=>{if(e.target.id==='logo')loadLogo(e.target.files[0]);if(e.target.id==='pick'){if(dirty()&&!e.target.dataset.sure){e.target.dataset.sure=1;e.target.value=SID;toast('Há alterações não salvas. Salve, ou escolha de novo para sair sem salvar.');return}go(e.target.value)}});
+document.addEventListener('change',e=>{const fid=e.target.id;if(fid==='f-days'){F.days=e.target.value;renderResults();return}if(fid==='f-q'){F.q=e.target.value;F.v='';renderResults();return}if(fid==='f-v'){F.v=e.target.value;renderResults();return}if(e.target.id==='logo')loadLogo(e.target.files[0]);if(e.target.id==='pick'){if(dirty()&&!e.target.dataset.sure){e.target.dataset.sure=1;e.target.value=SID;toast('Há alterações não salvas. Salve, ou escolha de novo para sair sem salvar.');return}go(e.target.value)}});
 function go(id){dirty=()=>false;location.href=location.pathname+(id==='principal'?'':'?p='+encodeURIComponent(id))+'#editar'}
 async function loadSurveys(){
   if(!S.cloud||!S.editor)return;
