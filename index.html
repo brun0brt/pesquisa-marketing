@@ -246,6 +246,7 @@ textarea.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:
 .survey .txt{border-color:var(--obd,color-mix(in srgb,var(--fink) 20%,transparent))}
 .survey.an-list .pills .opt.on{background:color-mix(in srgb,var(--b) 12%,var(--obg,var(--fbg)));color:var(--ac,var(--fink));border-color:var(--b)}
 .survey.an-list .pills .opt.on::before{color:var(--b)}
+.survey.an-list .pills.mul .opt::before{border-radius:4px}.survey.an-list .pills.mul .opt.on::before{background:currentColor;box-shadow:inset 0 0 0 3px var(--fbg)}
 .sv-footer{max-width:700px;margin:18px auto 0;text-align:center;font-size:13px;color:var(--mut);padding:0 16px}
 .prevbox .sv-footer{padding-bottom:18px}
 .grp{border-top:1px solid var(--line);padding:4px 0}.grp:last-child{border-bottom:1px solid var(--line)}
@@ -448,7 +449,7 @@ function qHTML(q,A,pv,N){
   else if(q.type==='single'||q.type==='yesno'||q.type==='multi'){
     const opts=optsOf(q);
     const oSel=q.type==='multi'?Array.isArray(v)&&v.includes(OTH):v===OTH;
-    inner=`<div class="pills">${opts.map(o=>{const on=q.type==='multi'?Array.isArray(v)&&v.includes(o):v===o;return `<button type="button" class="opt${on?' on':''}" data-q="${id}" data-v="${esc(o)}" aria-pressed="${on}">${esc(o)}</button>`}).join('')||'<span class="sv-msg">Adicione opções no editor.</span>'}</div>${q.other&&oSel?`<input class="txt" style="margin-top:10px" data-q="${id}__o" value="${esc(A[q.id+'__o']||'')}" placeholder="Qual? Especifique" maxlength="300" aria-label="Especifique a opção Outro">`:''}`;
+    inner=`<div class="pills${q.type==='multi'?' mul':''}">${opts.map(o=>{const on=q.type==='multi'?Array.isArray(v)&&v.includes(o):v===o;return `<button type="button" class="opt${on?' on':''}" data-q="${id}" data-v="${esc(o)}" aria-pressed="${on}">${esc(o)}</button>`}).join('')||'<span class="sv-msg">Adicione opções no editor.</span>'}</div>${q.other&&oSel?`<input class="txt" style="margin-top:10px" data-q="${id}__o" value="${esc(A[q.id+'__o']||'')}" placeholder="Qual? Especifique" maxlength="300" aria-label="Especifique a opção Outro">`:''}`;
   }
   else if(q.type==='short') inner=`<input class="txt" data-q="${id}" value="${esc(v||'')}" maxlength="300" aria-label="${esc(q.title)}">`;
   else if(q.type==='number') inner=`<input class="txt narrow" type="number" inputmode="decimal" step="any" data-q="${id}" value="${esc(v??'')}" aria-label="${esc(q.title)}">`;
