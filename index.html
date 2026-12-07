@@ -477,7 +477,7 @@ document.addEventListener('submit',async e=>{
   if(e.target.id!=='login')return;e.preventDefault();e.stopImmediatePropagation();
   const m=$('#lmsg');m.textContent='Entrando…';
   const {error}=await S.sb.auth.signInWithPassword({email:$('#lemail').value.trim(),password:$('#lpass').value});
-  m.textContent=error?'E-mail ou senha incorretos.':'';
+  m.textContent=!error?'':/confirm/i.test(error.message||'')?'Este e-mail ainda não foi confirmado no Supabase (Authentication › Users).':/invalid login/i.test(error.message||'')?'E-mail ou senha incorretos.':'Não foi possível entrar: '+(error.message||'erro desconhecido');
 },true);
 route();boot();
 }
