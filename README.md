@@ -1,5 +1,7 @@
 # Telum (central de marketing da NFe Connect)
 
+Painel pessoal de marketing: Início, Projetos (quadro de tarefas), Calendário, Conteúdo (etapas dos posts), Ideias, Métricas mensais e Marca, além das Pesquisas de satisfação. Os itens da central ficam na tabela `items` do Supabase (ver o fim do setup.sql).
+
 Módulo atual: pesquisas de satisfação.
 
 Formulário público (sem login) + painel com editor e resultados. Dados no Supabase.

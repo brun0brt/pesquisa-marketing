@@ -1019,7 +1019,7 @@ async function loadSurveys(){
   if(!error)surveys=(data||[]).filter(x=>x.id[0]!=='_').map(x=>{const c=x.config||{},st=c.set||{};return {id:x.id,title:typeof c.title==='string'&&c.title?c.title:x.id,at:Date.parse(x.updated_at)||0,nq:Array.isArray(c.questions)?c.questions.filter(q=>q&&!NOANS(q)).length:0,open:!st.closed&&!(st.until&&Date.parse(st.until)<Date.now()),until:st.until||'',n:null}});
   surveysOk=!error;route();
   await Promise.all(surveys.map(async x=>{const {count}=await S.sb.from('responses').select('id',{count:'exact',head:true}).eq('survey_id',x.id);x.n=count??null}));
-  if(view==='pesquisas')renderList();
+  if(view==='pesquisas')renderList();if(TC.HUB.includes(view))TC.render();
 }
 async function createSurvey(mode){
   const name=($('#newname').value||'').trim();if(!name){toast('Dê um nome para a nova pesquisa.');$('#newname').focus();return}
