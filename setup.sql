@@ -54,3 +54,19 @@ create policy "admin apaga respostas" on public.responses for delete to authenti
 -- Pesquisa inicial vazia (o painel preenche ao salvar) e seu acesso de administrador.
 insert into public.surveys (id, config) values ('principal', '{}'::jsonb) on conflict (id) do nothing;
 insert into public.admins (email) values ('SEU_EMAIL_AQUI') on conflict do nothing;
+
+-- Central de marketing (Início, Projetos, Calendário, Conteúdo, Ideias, Métricas, Marca).
+-- Uma tabela só; cada linha é um item (kind: project, task, post, idea, event, mdef, mval, brand).
+create table if not exists public.items (
+  id uuid primary key,
+  kind text not null,
+  data jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint items_size check (pg_column_size(data) < 3000000)
+);
+create index if not exists items_kind on public.items (kind);
+alter table public.items enable row level security;
+drop policy if exists "admin usa itens" on public.items;
+create policy "admin usa itens" on public.items for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
