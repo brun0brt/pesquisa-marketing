@@ -42,6 +42,9 @@ h1,h2,h3,h4{font-stretch:118%;letter-spacing:-.01em}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;font-stretch:125%;letter-spacing:-.02em}
 .brand svg{flex:none}
 .tabs{display:flex;gap:2px;flex-wrap:wrap}
+.spsel{font:inherit;font-size:15px;font-weight:700;color:var(--ink);background:var(--bar);border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:38px;max-width:220px;cursor:pointer}
+.spsel[hidden]{display:none}
+.sptag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:6px;background:color-mix(in srgb,var(--sc) 22%,transparent);color:var(--ink);vertical-align:middle}
 .tabs a{color:var(--mut);text-decoration:none;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center;gap:8px;border-bottom:3px solid transparent;font-weight:600}
 .tabs a:hover{color:var(--ink)}
 .tabs a.on{color:var(--ink);border-bottom-color:var(--acc)}
@@ -385,6 +388,7 @@ input[type=color].in{padding:4px;height:44px}
 <body>
 <header class="top">
   <div class="brand"><span class="bicon" aria-hidden="true"></span>Telum</div>
+  <label class="sr" for="spsel">Espaço</label><select id="spsel" class="spsel" hidden></select>
   <nav class="tabs" id="tabs" hidden>
     <a href="#inicio" data-v="inicio">Início</a>
     <a href="#projetos" data-v="projetos">Projetos</a>
@@ -906,7 +910,7 @@ function csv(){
 
 /* ---------- moldura ---------- */
 function renderTop(){
-  $('#tabs').hidden=!S.editor;$('#ct').textContent=resp.length;$('#cur').textContent=cfg.title||'';const SVV=['responder','editar','resultados'];$('#svbar').hidden=!S.editor||!SVV.includes(view);
+  $('#tabs').hidden=!S.editor;$('#spsel').hidden=!S.editor||!TC.HUB.includes(view);$('#ct').textContent=resp.length;$('#cur').textContent=cfg.title||'';const SVV=['responder','editar','resultados'];$('#svbar').hidden=!S.editor||!SVV.includes(view);
   document.querySelectorAll('.tabs a,.svbar a').forEach(a=>a.classList.toggle('on',a.dataset.v===view||(a.dataset.v==='pesquisas'&&SVV.includes(view))));
   const st=$('#stat');st.hidden=!S.editor||!S.ready;st.classList.toggle('loc',!S.cloud);
   st.querySelector('span').textContent=S.cloud?'Conectado ao banco de respostas':'Modo de teste: dados só neste navegador';$('#logout').hidden=!S.cloud;
@@ -1072,12 +1076,15 @@ document.addEventListener('submit',async e=>{
    Depende de globais do index.html: S, LS, $, esc, toast, view, surveys, hrefOf. */
 (function(){
 const HUB=['inicio','projetos','calendario','conteudo','ideias','metricas','marca'];
-const T={items:[],ok:false,err:'',cal:null,calMode:'mes',pf:'',cf:'',showArch:false};
+const T={items:[],ok:false,err:'',cal:null,calMode:'mes',pf:'',cf:'',showArch:false,sp:LS.get('sp')||''};
 window.TC=T;T.HUB=HUB;
 
 /* ---------- dados ---------- */
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():'x'+Date.now().toString(36)+Math.random().toString(36).slice(2));
-const of=k=>T.items.filter(i=>i.kind===k);
+/* Espaços: '' = Geral (mostra tudo). Num espaço, cada aba só mostra o que é dele. A Marca é sempre a do espaço aberto. */
+const spaces=()=>T.items.filter(i=>i.kind==='space').sort((a,b)=>(a.data.name||'').localeCompare(b.data.name||''));
+const spOf=i=>(i&&i.data&&i.data.space)||'';
+const of=k=>T.items.filter(i=>i.kind===k&&(k==='space'||(k==='brand'?spOf(i)===T.sp:!T.sp||spOf(i)===T.sp)));
 const byId=id=>T.items.find(i=>i.id===id);
 async function load(){
   T.err='';
@@ -1102,7 +1109,7 @@ async function del(id){
   else LS.set('items',T.items);
   render();
 }
-const add=(kind,data)=>save({id:uid(),kind,data});
+const add=(kind,data)=>save({id:uid(),kind,data:T.sp&&kind!=='space'&&data.space===undefined?{...data,space:T.sp}:data});
 T.add=add;T.save=save;T.del=del;
 
 /* ---------- datas ---------- */
@@ -1153,25 +1160,36 @@ function form(title,fields,vals,onSave,onDel){
   const db=dlg.querySelector('.tdel');if(db)db.onclick=()=>{if(!db.dataset.sure){db.dataset.sure=1;db.textContent='Confirmar: apagar';return}dlg.close();onDel()};
   dlg.showModal();const first=dlg.querySelector('input:not([type=file]):not([type=hidden]),textarea,select');if(first)first.focus();
 }
+const spF=()=>spaces().length?[{k:'space',label:'Espaço',type:'select',opts:[['','Geral'],...spaces().map(x=>[x.id,x.data.name])],def:T.sp}]:[];
+function setSp(id){T.sp=id;LS.set('sp',id);T.pf='';T.cf='';if(/^projetos\//.test(location.hash.slice(1)))location.hash='projetos';render()}
+function fSpace(it){const d=it?it.data:{};form(it?'Espaço':'Novo espaço',[{k:'name',label:'Nome',req:true,ph:'Ex.: NFe Connect'},
+  {k:'color',label:'Cor',type:'select',opts:PCOL.map((c,i)=>[c,['Verde','Azul','Vermelho','Âmbar','Roxo','Petróleo','Rosa','Cinza'][i]])}],d,
+  async o=>{const r=await (it?save({...it,data:{...d,...o}}):add('space',o));setSp(r.id)},
+  it?async()=>{for(const x of T.items.filter(x=>spOf(x)===it.id&&x.kind!=='brand'))await save({...x,data:{...x.data,space:''}});await del(it.id);setSp('')}:null)}
+function renderSp(){const el=$('#spsel');if(!el)return;const sp=spaces();if(T.sp&&!sp.some(x=>x.id===T.sp)&&T.ok){T.sp='';LS.set('sp','')}
+  el.innerHTML=`<option value="">Geral</option>${sp.map(x=>`<option value="${x.id}"${x.id===T.sp?' selected':''}>${esc(x.data.name)}</option>`).join('')}<option disabled>──────</option><option value="__new">Novo espaço…</option>${T.sp?'<option value="__edit">Editar este espaço…</option>':''}`;
+  el.value=T.sp;el.style.borderColor=T.sp?(byId(T.sp)?.data.color||''):''}
+$('#spsel').addEventListener('change',e=>{const v=e.target.value;if(v==='__new'){renderSp();fSpace();return}if(v==='__edit'){renderSp();fSpace(byId(T.sp));return}setSp(v)});
+const spTag=i=>{if(T.sp)return '';const s=byId(spOf(i));return s?`<span class="sptag" style="--sc:${esc(s.data.color||PCOL[0])}">${esc(s.data.name)}</span>`:''};
 const fTask=it=>{const d=it?it.data:{};form(it?'Tarefa':'Nova tarefa',[
   {k:'title',label:'O que fazer',req:true},
   {k:'project',label:'Projeto',type:'select',opts:[['','Sem projeto'],...of('project').map(p=>[p.id,p.data.name])],def:T.newProj||''},
   {k:'status',label:'Situação',type:'select',opts:TST},{k:'due',label:'Prazo',type:'date',def:T.newDate||''},
-  {k:'notes',label:'Anotações',type:'textarea',rows:3}],d,o=>it?save({...it,data:{...d,...o}}):add('task',{...o,status:o.status||'todo'}),it?()=>del(it.id):null);T.newDate='';T.newProj=''};
+  {k:'notes',label:'Anotações',type:'textarea',rows:3},...spF()],d,o=>it?save({...it,data:{...d,...o}}):add('task',{...o,status:o.status||'todo'}),it?()=>del(it.id):null);T.newDate='';T.newProj=''};
 const fProj=it=>{const d=it?it.data:{};form(it?'Projeto':'Novo projeto',[
   {k:'name',label:'Nome',req:true,ph:'Ex.: Lançamento NFe Connect 2027'},{k:'goal',label:'Objetivo',ph:'Ex.: gerar 200 leads no trimestre'},
   {k:'status',label:'Situação',type:'select',opts:PST},{k:'start',label:'Início',type:'date'},{k:'due',label:'Prazo final',type:'date'},
   {k:'color',label:'Cor',type:'select',opts:PCOL.map((c,i)=>[c,['Verde','Azul','Vermelho','Âmbar','Roxo','Petróleo','Rosa','Cinza'][i]])},
-  {k:'notes',label:'Anotações',type:'textarea',rows:4}],d,async o=>{const r=await (it?save({...it,data:{...d,...o}}):add('project',o));if(!it)location.hash='projetos/'+r.id},
+  {k:'notes',label:'Anotações',type:'textarea',rows:4},...spF()],d,async o=>{const r=await (it?save({...it,data:{...d,...o}}):add('project',o));if(!it)location.hash='projetos/'+r.id},
   it?()=>{for(const t of of('task').filter(t=>t.data.project===it.id))save({...t,data:{...t.data,project:''}});del(it.id);location.hash='projetos'}:null)};
 const fPost=it=>{const d=it?it.data:{};form(it?'Conteúdo':'Novo conteúdo',[
   {k:'title',label:'Título ou tema',req:true},{k:'channel',label:'Onde vai sair',type:'select',opts:CH},
   {k:'stage',label:'Etapa',type:'select',opts:CST,def:T.newStage||'ideia'},{k:'date',label:'Data de publicação',type:'date',def:T.newDate||''},
   {k:'project',label:'Projeto',type:'select',opts:[['','Sem projeto'],...of('project').map(p=>[p.id,p.data.name])]},
-  {k:'text',label:'Texto (legenda, roteiro)',type:'textarea',rows:6},{k:'img',label:'Imagem',type:'image'},{k:'link',label:'Link (depois de publicado)',type:'url'}],
+  {k:'text',label:'Texto (legenda, roteiro)',type:'textarea',rows:6},{k:'img',label:'Imagem',type:'image'},{k:'link',label:'Link (depois de publicado)',type:'url'},...spF()],
   d,o=>it?save({...it,data:{...d,...o}}):add('post',o),it?()=>del(it.id):null);T.newDate='';T.newStage=''};
 const fEvent=it=>{const d=it?it.data:{};form(it?'Evento':'Novo evento ou lembrete',[
-  {k:'title',label:'Título',req:true},{k:'date',label:'Data',type:'date',req:true,def:T.newDate||today()},{k:'notes',label:'Anotações',type:'textarea',rows:3}],
+  {k:'title',label:'Título',req:true},{k:'date',label:'Data',type:'date',req:true,def:T.newDate||today()},{k:'notes',label:'Anotações',type:'textarea',rows:3},...spF()],
   d,o=>it?save({...it,data:{...d,...o}}):add('event',o),it?()=>del(it.id):null);T.newDate=''};
 
 /* ---------- peças ---------- */
@@ -1195,7 +1213,7 @@ function vInicio(){
   const ideas=of('idea').filter(i=>!i.data.arch).length;
   const sv=(typeof surveys!=='undefined'?surveys:[]),sOpen=sv.filter(x=>x.open).length,sN=sv.reduce((a,x)=>a+(x.n||0),0);
   const d=new Date(),h=d.getHours();
-  return `${head(`${h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}`,`${['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][d.getDay()]}, ${d.getDate()} de ${MES[d.getMonth()]}`)}
+  return `${head(`${h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}`,`${T.sp&&byId(T.sp)?esc(byId(T.sp).data.name)+'. ':''}${['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][d.getDay()]}, ${d.getDate()} de ${MES[d.getMonth()]}`)}
   <form class="quick" data-h="quick"><label class="sr" for="qtext">Anotar rápido</label><input class="in" id="qtext" placeholder="Anote uma ideia ou tarefa e aperte Enter" autocomplete="off" maxlength="300">
    <select class="in" id="qkind" aria-label="Tipo"><option value="idea">Ideia</option><option value="task">Tarefa para hoje</option><option value="task0">Tarefa sem data</option></select><button class="btn pri">Anotar</button></form>
   <div class="hgrid">
@@ -1235,7 +1253,7 @@ function vProjetos(sub){
   return `${head('Projetos','Cada ação de marketing com seu objetivo, prazo e tarefas.','<button type="button" class="btn pri" data-h="newproj">Novo projeto</button>')}
   <div class="fbar" role="group" aria-label="Filtrar por situação"><button type="button" class="pill2${!T.pf?' on':''}" data-h="pf" data-v2="">Todos</button>${PST.map(([k,l])=>`<button type="button" class="pill2${T.pf===k?' on':''}" data-h="pf" data-v2="${k}">${l}</button>`).join('')}</div>
   <div class="pgrid">${L.map(p=>{const g=progress(p),late=p.data.due&&p.data.due<today()&&p.data.status!=='concluido';return `<a class="pcard" href="#projetos/${p.id}" style="--pc:${esc(p.data.color||PCOL[0])}">
-   <span class="pst">${lab(PST,p.data.status)}</span><h3>${esc(p.data.name)}</h3>${p.data.goal?`<p class="meta">${esc(p.data.goal)}</p>`:''}
+   <span class="pst">${lab(PST,p.data.status)}</span><h3>${esc(p.data.name)}${spTag(p)}</h3>${p.data.goal?`<p class="meta">${esc(p.data.goal)}</p>`:''}
    <span class="pbar"><i style="width:${g.pc}%"></i></span><span class="meta">${g.dn} de ${g.n} tarefas${p.data.due?`, <span class="${late?'late':''}">prazo ${fdate(p.data.due)}</span>`:''}</span></a>`}).join('')}
    <a class="pcard loose" href="#projetos/avulsas"><span class="pst">Sem projeto</span><h3>Tarefas avulsas</h3><p class="meta">${loose} em aberto</p></a></div>
   ${!L.length&&!T.pf?'<p class="info">Crie o primeiro projeto, por exemplo uma campanha, um lançamento ou o planejamento do mês.</p>':''}`;
@@ -1356,6 +1374,7 @@ create policy "admin usa itens" on public.items for all to authenticated
   using (public.is_admin()) with check (public.is_admin());`;
 T.SETUP=SETUP;
 function render(){
+  renderSp();
   if(typeof view==='undefined'||!HUB.includes(view)||!S.editor)return;
   const el=$('#hub');const [v,sub]=location.hash.slice(1).split('/');
   if(!T.ok){el.innerHTML='<p class="loading">Carregando…</p>';return}
